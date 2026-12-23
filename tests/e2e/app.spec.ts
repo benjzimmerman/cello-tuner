@@ -1,14 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-/** Replaces the microphone with one that fails in the given way. */
+/**
+ * Replaces the microphone with one that fails in the given way. Patches the prototype because
+ * WebKit can discard navigator.mediaDevices between uses, taking a patch on it along.
+ */
 const failWith = (name: string) =>
-  `navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', '${name}'); }`;
+  `MediaDevices.prototype.getUserMedia = async () => { throw new DOMException('', '${name}'); }`;
 
 /** A working but silent microphone. Exposes the stream and the app's audio context. */
 const SILENT_MICROPHONE = `
   const Real = AudioContext;
   window.AudioContext = class extends Real { constructor() { super(); window.audio = this; } };
-  navigator.mediaDevices.getUserMedia = async () =>
+  MediaDevices.prototype.getUserMedia = async () =>
     (window.stream = new Real().createMediaStreamDestination().stream);
 `;
 
