@@ -141,6 +141,12 @@ section h2 {
   max-width: 34em;
 }
 
+#reason {
+  margin: 0.5em 0 0;
+  font-size: 14px;
+}
+
+#reason:empty,
 #hint:empty {
   display: none;
 }
@@ -346,6 +352,10 @@ dialog {
   background: var(--paper);
   color: var(--ink);
   font-size: 18px;
+}
+/* Safari before 15.4 has no dialogs and would show this on the page. */
+dialog:not([open]) {
+  display: none;
 }
 dialog::backdrop {
   background: rgb(42 18 12 / 60%);

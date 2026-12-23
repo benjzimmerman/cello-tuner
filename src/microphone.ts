@@ -5,8 +5,8 @@ export type MicrophoneProblem = 'denied' | 'missing' | 'unsupported' | 'interrup
 
 export interface MicrophoneEvents {
   onPitch(hz: number | null, now: number): void;
-  /** Called once if listening ends for any reason other than stop(). */
-  onProblem(problem: MicrophoneProblem): void;
+  /** Called once if listening ends for any reason other than stop(). The reason is for fault-finding. */
+  onProblem(problem: MicrophoneProblem, reason: string): void;
 }
 
 const WINDOW = 8192;
@@ -18,39 +18,53 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 /** Call from a tap: iOS only starts audio from a user gesture. Returns a stop function. */
 export async function listen(events: MicrophoneEvents): Promise<() => void> {
   if (!navigator.mediaDevices?.getUserMedia) {
-    events.onProblem('unsupported');
+    events.onProblem('unsupported', isSecureContext ? 'no microphone API' : 'not https');
     return () => {};
   }
 
-  // Created before the permission prompt, while the tap still counts as a gesture.
-  const audio = new AudioContext();
-  audio.resume().catch(() => {});
-
-  let stream: MediaStream;
+  // Asked first, so nothing can fail or use up the tap before the browser's question appears.
+  const asking = navigator.mediaDevices.getUserMedia({
+    // Voice processing removes low notes, so ask for the raw sound.
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+  });
+  // Also started within the tap: iOS keeps audio suspended otherwise.
+  let audio: AudioContext | null = null;
+  let audioError: unknown;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      // Voice processing removes low notes, so ask for the raw sound.
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-    });
+    audio = new AudioContext();
+    audio.resume().catch(() => {});
   } catch (error) {
-    void audio.close();
-    events.onProblem(problemFrom(error));
+    audioError = error;
+  }
+
+  let stream: MediaStream | null = null;
+  let source: MediaStreamAudioSourceNode;
+  let analyser: AnalyserNode;
+  try {
+    stream = await asking;
+    if (!audio) throw audioError;
+    source = audio.createMediaStreamSource(stream);
+    analyser = audio.createAnalyser();
+    analyser.fftSize = WINDOW;
+    // Not connected to the speakers, so the sound never plays back.
+    source.connect(analyser);
+  } catch (error) {
+    for (const track of stream?.getTracks() ?? []) track.stop();
+    void audio?.close();
+    events.onProblem(problemFrom(error), reasonFrom(error));
     return () => {};
   }
 
-  const analyser = audio.createAnalyser();
-  analyser.fftSize = WINDOW;
-  // Not connected to the speakers, so she never hears herself back.
-  let source: MediaStreamAudioSourceNode;
-  try {
-    source = audio.createMediaStreamSource(stream);
-  } catch {
-    for (const track of stream.getTracks()) track.stop();
-    void audio.close();
-    events.onProblem('interrupted');
-    return () => {};
-  }
-  source.connect(analyser);
+  return follow(audio, stream, source, analyser, events);
+}
+
+async function follow(
+  audio: AudioContext,
+  stream: MediaStream,
+  source: MediaStreamAudioSourceNode,
+  analyser: AnalyserNode,
+  events: MicrophoneEvents,
+): Promise<() => void> {
   const samples = new Float32Array(WINDOW);
 
   let stopped = false;
@@ -64,13 +78,13 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
     source.disconnect();
     void audio.close();
   };
-  const interrupted = () => {
+  const interrupted = (reason: string) => {
     if (stopped) return;
     stop();
-    events.onProblem('interrupted');
+    events.onProblem('interrupted', reason);
   };
   const onVisibility = () => {
-    if (document.hidden) interrupted();
+    if (document.hidden) interrupted('page hidden');
   };
 
   const timer = setInterval(() => {
@@ -80,17 +94,18 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
   }, INTERVAL_MS);
   document.addEventListener('visibilitychange', onVisibility);
   for (const track of stream.getTracks()) {
-    track.addEventListener('ended', interrupted);
-    track.addEventListener('mute', interrupted);
+    track.addEventListener('ended', () => interrupted('track ended'));
+    track.addEventListener('mute', () => interrupted('track muted'));
   }
 
   // A call or Siri suspends audio, and iOS can then leave resume() waiting forever.
   // Starting again needs a new tap, so give up and say so.
   await Promise.race([audio.resume().catch(() => {}), wait(RESUME_LIMIT_MS)]);
-  if (audio.state !== 'running' || document.hidden) interrupted();
+  if (audio.state !== 'running') interrupted(`audio ${audio.state}`);
+  else if (document.hidden) interrupted('page hidden');
   else {
     audio.onstatechange = () => {
-      if (audio.state !== 'running') interrupted();
+      if (audio.state !== 'running') interrupted(`audio ${audio.state}`);
     };
   }
   return stop;
@@ -102,3 +117,8 @@ function problemFrom(error: unknown): MicrophoneProblem {
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'missing';
   return 'interrupted';
 }
+
+const reasonFrom = (error: unknown): string =>
+  error instanceof Error || error instanceof DOMException
+    ? `${error.name} ${error.message}`.trim()
+    : 'unknown';

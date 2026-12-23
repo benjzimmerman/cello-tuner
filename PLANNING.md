@@ -15,7 +15,7 @@ words which tuner to turn, which way, and when to stop.
 6. Opens with no network after the first visit, at the GitHub Pages path.
 7. Audio is analysed on the device. Nothing is recorded, stored or sent.
 8. Unit tests, type check, lint and browser tests are green.
-9. `docs/device-checklist.md` passes on her device with a real cello. **Only the family can do this one.**
+9. `docs/device-checklist.md` passes on the real device with a real cello. **Only the family can do this one.**
 
 ## Out of scope (v1)
 
@@ -27,7 +27,7 @@ tones, needle or cents display, accounts, history.
 - Browsers give the microphone only to secure (HTTPS) pages, so plain http on the home network cannot work.
   A home server with a trusted certificate would, but it needs setup on every device and the server always on.
 - Native needs a rebuild every 7 days with free signing, or a paid Apple account, for the same function.
-- No backend. GitHub Pages hosts it (Ben, 2026-12-23), which on a free account needs a public repo. So: nothing personal in here.
+- No backend. GitHub Pages hosts it, which on a free account needs a public repo. So: nothing personal in here.
 
 ## Stack
 
@@ -38,7 +38,7 @@ The offline worker is hand-written: 40 lines, against a plugin whose dependencie
 
 - `pitch.ts`: YIN on an 8192-sample window (170 ms at 48 kHz, 11 periods of low C), after a 1 kHz low-pass.
 - `coach.ts`: five agreeing readings before any advice. Skips the start of each note. In tune at 5 cents for
-  half a second in total, out again at 8. "Hold it" the moment the pitch reaches or passes the target, even mid-turn. Keeps the last instruction up after the sound stops, because she plays first and
+  half a second in total, out again at 8. "Hold it" the moment the pitch reaches or passes the target, even mid-turn. Keeps the last instruction up after the sound stops, because the player plays first and
   then reaches for the tuner.
 - `guidance.ts`: every safety rule, in one pure function.
 

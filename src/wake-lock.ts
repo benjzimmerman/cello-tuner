@@ -1,4 +1,4 @@
-/** Keeps the screen on while she tunes with both hands. Quietly does nothing if unsupported. */
+/** Keeps the screen on while both hands are busy tuning. Quietly does nothing if unsupported. */
 export function keepAwake(): () => void {
   let released = false;
   let lock: WakeLockSentinel | null = null;
