@@ -9,7 +9,7 @@ const coach = new Coach();
 const missing = loadMissingFineTuners();
 for (const id of missing) coach.setFineTuner(id, false);
 
-let listening: Listening = { on: false, problem: null };
+let listening: Listening = { on: false };
 let starting = false;
 let stopListening = () => {};
 
@@ -24,7 +24,7 @@ const view = createView(
       else if (coach.state.advice?.kind === 'stuck') coach.select(coach.state.selected);
       else {
         stopListening();
-        listening = { on: false, problem: null };
+        listening = { on: false };
       }
       render();
     },
@@ -43,6 +43,8 @@ const render = () => view.render(coach.state, listening);
 async function start(): Promise<void> {
   if (starting) return;
   starting = true;
+  listening = { on: false, asking: true };
+  render();
   let failed = false;
   let letSleep = () => {};
   let stop = () => {};
@@ -52,16 +54,16 @@ async function start(): Promise<void> {
         coach.hear(hz, now);
         render();
       },
-      onProblem(problem) {
+      onProblem(problem, reason) {
         failed = true;
         letSleep();
-        listening = { on: false, problem };
+        listening = { on: false, problem, reason };
         render();
       },
     });
-  } catch {
+  } catch (error) {
     failed = true;
-    listening = { on: false, problem: 'interrupted' };
+    listening = { on: false, problem: 'interrupted', reason: String(error) };
     render();
   } finally {
     starting = false;

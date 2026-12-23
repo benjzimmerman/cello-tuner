@@ -23,6 +23,24 @@ test('a refused microphone is explained and can be retried', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Start listening' })).toBeEnabled();
 });
 
+test('asks for the microphone before anything else can fail', async ({ page }) => {
+  await page.addInitScript(`
+    MediaDevices.prototype.getUserMedia = () => { window.asked = true; return new Promise(() => {}); };
+    window.AudioContext = class { constructor() { throw new Error('no audio'); } };
+  `);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Start listening' }).click();
+  await expect(page.getByRole('heading', { name: 'Tap Allow' })).toBeVisible();
+  expect(await page.evaluate('window.asked')).toBe(true);
+});
+
+test('says why it failed, for whoever is helping', async ({ page }) => {
+  await page.addInitScript(failWith('NotAllowedError'));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Start listening' }).click();
+  await expect(page.locator('#reason')).toHaveText('Details: NotAllowedError');
+});
+
 test('a missing microphone is explained', async ({ page }) => {
   await page.addInitScript(failWith('NotFoundError'));
   await page.goto('./');

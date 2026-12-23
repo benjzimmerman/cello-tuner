@@ -72,11 +72,18 @@ function peg(id: StringId, turn: 'tighter' | 'looser'): Message {
   };
 }
 
+export const ASKING: Message = {
+  headline: 'Tap Allow',
+  detail: 'Your device is asking to use the microphone.',
+  hint: 'No question on the screen? Close this page fully, then open it in Safari.',
+};
+
 export const PROBLEMS: Record<MicrophoneProblem, Message> = {
   denied: {
     headline: "I can't hear you",
-    detail: 'The microphone is switched off for this page. Allow it, then tap the button.',
-    hint: "No question popped up? In Safari's page menu, open Website Settings and allow Microphone.",
+    detail:
+      'The microphone is blocked for this page. Get a grown-up to allow it, then tap the button.',
+    hint: 'iPhone or iPad: open Settings, Apps, Safari (or Chrome), and set Microphone to Ask or on. Then reload this page.',
   },
   missing: {
     headline: 'No microphone',

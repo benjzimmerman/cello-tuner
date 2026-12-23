@@ -83,7 +83,7 @@ export class Coach {
     this.history = [...this.history, hz].slice(-HISTORY);
     const sorted = [...this.history].sort((a, b) => a - b);
     const lowest = sorted[0] ?? hz;
-    const highest = sorted.at(-1) ?? hz;
+    const highest = sorted[sorted.length - 1] ?? hz;
     if (sorted.length < HISTORY || centsFrom(highest, lowest) > STEADY_CENTS) {
       this.checkMovingPitch();
       return;

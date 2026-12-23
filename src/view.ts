@@ -3,9 +3,10 @@ import type { CoachState } from './coach';
 import type { MicrophoneProblem } from './microphone';
 import { picture } from './picture';
 import { STRING_IDS, STRINGS, type StringId } from './strings';
-import { type Message, messageFor, PROBLEMS } from './words';
+import { ASKING, type Message, messageFor, PROBLEMS } from './words';
 
-export type Listening = { on: true } | { on: false; problem: MicrophoneProblem | null };
+export type Listening =
+  { on: true } | { on: false; asking?: boolean; problem?: MicrophoneProblem; reason?: string };
 
 export interface ViewEvents {
   onSelect(id: StringId): void;
@@ -59,7 +60,9 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
         ? messageFor(state.selected, advice, state.tuned.size)
         : listening.problem
           ? PROBLEMS[listening.problem]
-          : WELCOME;
+          : listening.asking
+            ? ASKING
+            : WELCOME;
       const stuck = advice?.kind === 'stuck';
 
       // Redrawing only on change keeps screen readers quiet and arrows moving smoothly.
@@ -80,6 +83,7 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
       write('headline', message.headline);
       write('detail', message.detail);
       write('hint', message.hint ?? '');
+      write('reason', !listening.on && listening.reason ? `Details: ${listening.reason}` : '');
       action.textContent = stuck
         ? 'Try again'
         : listening.on

@@ -33,5 +33,7 @@ export default defineConfig({
   // The GitHub Pages address is <user>.github.io/cello-tuner/.
   base: '/cello-tuner/',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // Also for older iPads handed down to children.
+  build: { target: 'safari15' },
   plugins: [offline()],
 });

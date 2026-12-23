@@ -141,6 +141,12 @@ section h2 {
   max-width: 34em;
 }
 
+#reason {
+  margin: 0.5em 0 0;
+  font-size: 14px;
+}
+
+#reason:empty,
 #hint:empty {
   display: none;
 }
