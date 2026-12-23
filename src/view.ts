@@ -50,7 +50,7 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
     const box = event.target as HTMLInputElement;
     events.onFineTuner(box.value as StringId, box.checked);
   });
-  find('open-notes').addEventListener('click', () => notes.showModal());
+  find('open-notes').addEventListener('click', () => notes.showModal?.());
   find('version').textContent = `Version ${__APP_VERSION__}`;
 
   return {
@@ -84,12 +84,15 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
       write('detail', message.detail);
       write('hint', message.hint ?? '');
       write('reason', !listening.on && listening.reason ? `Details: ${listening.reason}` : '');
+      const asking = !listening.on && listening.asking;
       action.textContent = stuck
         ? 'Try again'
-        : listening.on
-          ? 'Stop listening'
-          : 'Start listening';
-      action.className = listening.on && !stuck ? 'quiet' : '';
+        : asking
+          ? 'Start over'
+          : listening.on
+            ? 'Stop listening'
+            : 'Start listening';
+      action.className = (listening.on && !stuck) || asking ? 'quiet' : '';
 
       for (const button of buttons) {
         const id = button.dataset.string as StringId;

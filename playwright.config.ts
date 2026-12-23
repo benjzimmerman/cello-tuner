@@ -23,7 +23,7 @@ export default defineConfig({
             name: 'webkit',
             use: { browserName: 'webkit' as const },
             testMatch: 'app.spec.ts',
-            grepInvert: /no network|listening, and one tap/,
+            grepInvert: /no network|listening, and one tap|lets go of/,
           },
         ]
       : []),

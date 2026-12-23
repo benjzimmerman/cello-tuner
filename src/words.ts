@@ -75,7 +75,7 @@ function peg(id: StringId, turn: 'tighter' | 'looser'): Message {
 export const ASKING: Message = {
   headline: 'Tap Allow',
   detail: 'Your device is asking to use the microphone.',
-  hint: 'No question on the screen? Close this page fully, then open it in Safari.',
+  hint: 'No question on the screen? Open this page in Safari itself, not inside another app.',
 };
 
 export const PROBLEMS: Record<MicrophoneProblem, Message> = {
@@ -83,7 +83,7 @@ export const PROBLEMS: Record<MicrophoneProblem, Message> = {
     headline: "I can't hear you",
     detail:
       'The microphone is blocked for this page. Get a grown-up to allow it, then tap the button.',
-    hint: 'iPhone or iPad: open Settings, Apps, Safari (or Chrome), and set Microphone to Ask or on. Then reload this page.',
+    hint: 'iPhone or iPad: open Settings, Apps, Safari (or Chrome), and set Microphone to Ask or on. Already on? Close the browser fully, or restart the device.',
   },
   missing: {
     headline: 'No microphone',

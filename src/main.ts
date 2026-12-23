@@ -20,7 +20,9 @@ const view = createView(
       render();
     },
     onAction() {
-      if (!listening.on) void start();
+      // The browser has not answered. A reload is the only way to ask again.
+      if (!listening.on && listening.asking) location.reload();
+      else if (!listening.on) void start();
       else if (coach.state.advice?.kind === 'stuck') coach.select(coach.state.selected);
       else {
         stopListening();
@@ -43,13 +45,11 @@ const render = () => view.render(coach.state, listening);
 async function start(): Promise<void> {
   if (starting) return;
   starting = true;
-  listening = { on: false, asking: true };
-  render();
   let failed = false;
   let letSleep = () => {};
   let stop = () => {};
   try {
-    stop = await listen({
+    const pending = listen({
       onPitch(hz, now) {
         coach.hear(hz, now);
         render();
@@ -61,6 +61,12 @@ async function start(): Promise<void> {
         render();
       },
     });
+    // Drawn after asking, so that nothing on screen can stop the question.
+    if (!failed) {
+      listening = { on: false, asking: true };
+      render();
+    }
+    stop = await pending;
   } catch (error) {
     failed = true;
     listening = { on: false, problem: 'interrupted', reason: String(error) };

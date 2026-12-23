@@ -353,6 +353,10 @@ dialog {
   color: var(--ink);
   font-size: 18px;
 }
+/* Safari before 15.4 has no dialogs and would show this on the page. */
+dialog:not([open]) {
+  display: none;
+}
 dialog::backdrop {
   background: rgb(42 18 12 / 60%);
 }

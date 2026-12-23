@@ -32,6 +32,20 @@ test('asks for the microphone before anything else can fail', async ({ page }) =
   await page.getByRole('button', { name: 'Start listening' }).click();
   await expect(page.getByRole('heading', { name: 'Tap Allow' })).toBeVisible();
   expect(await page.evaluate('window.asked')).toBe(true);
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByRole('button', { name: 'Start listening' })).toBeVisible();
+});
+
+test('lets go of the microphone when audio cannot start', async ({ page }) => {
+  await page.addInitScript(SILENT_MICROPHONE);
+  await page.addInitScript(
+    "AudioContext.prototype.createAnalyser = () => { throw new Error('no analyser'); }",
+  );
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Start listening' }).click();
+  await expect(page.locator('#reason')).toHaveText('Details: Error no analyser');
+  expect(await page.evaluate('stream.getAudioTracks()[0].readyState')).toBe('ended');
+  expect(await page.evaluate('audio.state')).toBe('closed');
 });
 
 test('says why it failed, for whoever is helping', async ({ page }) => {

@@ -39,10 +39,15 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
 
   let stream: MediaStream | null = null;
   let source: MediaStreamAudioSourceNode;
+  let analyser: AnalyserNode;
   try {
     stream = await asking;
     if (!audio) throw audioError;
     source = audio.createMediaStreamSource(stream);
+    analyser = audio.createAnalyser();
+    analyser.fftSize = WINDOW;
+    // Not connected to the speakers, so she never hears herself back.
+    source.connect(analyser);
   } catch (error) {
     for (const track of stream?.getTracks() ?? []) track.stop();
     void audio?.close();
@@ -50,19 +55,16 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
     return () => {};
   }
 
-  return follow(audio, stream, source, events);
+  return follow(audio, stream, source, analyser, events);
 }
 
 async function follow(
   audio: AudioContext,
   stream: MediaStream,
   source: MediaStreamAudioSourceNode,
+  analyser: AnalyserNode,
   events: MicrophoneEvents,
 ): Promise<() => void> {
-  const analyser = audio.createAnalyser();
-  analyser.fftSize = WINDOW;
-  // Not connected to the speakers, so she never hears herself back.
-  source.connect(analyser);
   const samples = new Float32Array(WINDOW);
 
   let stopped = false;
