@@ -3,10 +3,14 @@
  * keeps the last instruction on screen while hands are busy, and calls a stop when turning
  * is not helping (often the wrong peg, which is how strings snap).
  */
-import { type Advice, advise } from './guidance';
+import { type Advice, advise, FURTHEST_TURN } from './guidance';
 import { centsFrom, STRING_IDS, STRINGS, type StringId } from './strings';
 
-export type CoachAdvice = Advice | { kind: 'stuck' };
+export type CoachAdvice =
+  | Advice
+  /** Reached or passed the target: stop turning while we make sure. */
+  | { kind: 'hold' }
+  | { kind: 'stuck' };
 
 export interface CoachState {
   selected: StringId;
@@ -23,11 +27,12 @@ const STEADY_CENTS = 30;
 /** The first readings of a note still contain the pluck, or the silence before it. */
 const SKIP_AT_START = 3;
 const SILENCE_MS = 250;
-const IN_TUNE_HOLD_MS = 500;
-const LONG_BOW_MS = 5000;
+/** About half a second in total. It may be spread over several short plucks. */
+const IN_TUNE_READINGS = 8;
+const LONG_BOW_MS = 3000;
 const TRIES_WITHOUT_PROGRESS = 3;
 const PEG_PROGRESS = 5;
-const FINE_PROGRESS = 3;
+const FINE_PROGRESS = 2;
 
 export class Coach {
   private selected: StringId = 'A';
@@ -39,7 +44,7 @@ export class Coach {
   private history: number[] = [];
   private skip = SKIP_AT_START;
   private lastHeard = Number.NEGATIVE_INFINITY;
-  private inTuneSince: number | null = null;
+  private inTuneReadings = 0;
 
   /** Closest distance so far, in cents, and plays since it last improved. */
   private best: number | null = null;
@@ -54,6 +59,7 @@ export class Coach {
   select(id: StringId): void {
     this.selected = id;
     this.advice = null;
+    this.inTuneReadings = 0;
     this.endNote();
     this.forgetProgress();
   }
@@ -78,27 +84,38 @@ export class Coach {
     const sorted = [...this.history].sort((a, b) => a - b);
     const lowest = sorted[0] ?? hz;
     const highest = sorted.at(-1) ?? hz;
-    if (sorted.length < HISTORY || centsFrom(highest, lowest) > STEADY_CENTS) return;
+    if (sorted.length < HISTORY || centsFrom(highest, lowest) > STEADY_CENTS) {
+      this.checkMovingPitch();
+      return;
+    }
     this.settle(sorted[Math.floor(HISTORY / 2)] ?? hz, now);
+  }
+
+  /** While a peg is turning, never leave "tighter" up once the pitch has reached the target. */
+  private checkMovingPitch(): void {
+    if (this.advice?.kind !== 'turn') return;
+    const { turn } = this.advice;
+    const latest = this.history.slice(-2).map((hz) => centsFrom(hz, STRINGS[this.selected].hz));
+    const wrong = (cents: number) =>
+      Math.abs(cents) > FURTHEST_TURN || (turn === 'tighter' ? cents > 0 : cents < 0);
+    if (latest.length === 2 && latest.every(wrong)) this.advice = { kind: 'hold' };
   }
 
   private settle(hz: number, now: number): void {
     const id = this.selected;
     const next = advise(id, hz, {
       hasFineTuner: this.fineTuners.has(id),
-      wasInTune: this.advice?.kind === 'in-tune',
+      wasInTune: this.inTuneReadings > 0,
     });
     this.live = true;
 
     if (next.kind === 'in-tune') {
-      this.inTuneSince ??= now;
-      if (now - this.inTuneSince < IN_TUNE_HOLD_MS) return;
-      this.tuned.add(id);
-      this.advice = next;
       this.forgetProgress();
+      if (++this.inTuneReadings >= IN_TUNE_READINGS) this.tuned.add(id);
+      this.advice = this.tuned.has(id) ? next : { kind: 'hold' };
       return;
     }
-    this.inTuneSince = null;
+    this.inTuneReadings = 0;
 
     if (next.kind !== 'turn') {
       this.advice = next;
@@ -127,7 +144,6 @@ export class Coach {
     this.history = [];
     this.skip = SKIP_AT_START;
     this.live = false;
-    this.inTuneSince = null;
     this.tryStarted = null;
   }
 

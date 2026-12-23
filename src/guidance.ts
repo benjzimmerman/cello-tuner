@@ -22,7 +22,7 @@ export interface AdviceContext {
 const IN_TUNE = 5;
 const STILL_IN_TUNE = 8;
 const FINE_TUNER_REACH = 50;
-const FURTHEST_TURN = 350;
+export const FURTHEST_TURN = 350;
 const SAME_NOTE = 100;
 const MISHEARD_RATIOS = [1 / 3, 1 / 2, 2, 3];
 

@@ -29,6 +29,8 @@ export function messageFor(id: StringId, advice: CoachAdvice | null, tuned = 0):
       };
     case 'turn':
       return advice.tool === 'fine' ? fineTuner(id, advice.turn) : peg(id, advice.turn);
+    case 'hold':
+      return { headline: 'Hold it!', detail: `Stop turning. Keep playing your ${id} string.` };
     case 'play-again':
       return {
         headline: 'Play it again',

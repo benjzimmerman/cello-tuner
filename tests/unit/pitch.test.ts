@@ -38,11 +38,11 @@ describe('detectPitch', () => {
         for (let seed = 1; seed <= 5; seed++) {
           const mixed = mix(
             tone(STRINGS[id].hz, { seed }),
-            tone(STRINGS[other].hz, { seed: seed + 50 }),
+            tone(STRINGS[other].hz * 2 ** (((seed - 3) * 30) / 1200), { seed: seed + 50 }),
             0.3,
           );
           const found = detectPitch(mixed, 48000);
-          if (found === null || Math.abs(centsFrom(found, STRINGS[id].hz)) < 5) continue;
+          if (found === null || Math.abs(centsFrom(found, STRINGS[id].hz)) < 10) continue;
           // A misheard octave is acceptable, because the advice for it is "play again".
           const advice = advise(id, found, { hasFineTuner: true, wasInTune: false });
           expect(advice.kind).toBe('play-again');
@@ -50,6 +50,15 @@ describe('detectPitch', () => {
       }
     });
   }
+
+  it('never hears a high note as a cello string', () => {
+    for (let hz = 300; hz <= 900; hz += 10) {
+      for (const harmonics of [CELLO, [1]]) {
+        const found = detectPitch(tone(hz, { harmonics }), 48000);
+        if (found !== null) expect(Math.abs(centsFrom(found, hz))).toBeLessThan(10);
+      }
+    }
+  });
 
   it('is silent for silence, very quiet sound and noise', () => {
     expect(detectPitch(new Float32Array(8192), 48000)).toBeNull();

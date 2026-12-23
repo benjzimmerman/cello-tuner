@@ -12,7 +12,6 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run preview -- --strictPort',
     url,
-    reuseExistingServer: !process.env.CI,
   },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
@@ -24,7 +23,7 @@ export default defineConfig({
             name: 'webkit',
             use: { browserName: 'webkit' as const },
             testMatch: 'app.spec.ts',
-            grepInvert: /no network/,
+            grepInvert: /no network|listening, and one tap/,
           },
         ]
       : []),

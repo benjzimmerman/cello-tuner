@@ -56,6 +56,44 @@ describe('Coach', () => {
     expect(coach.state.tuned).toEqual(new Set(['D']));
   });
 
+  it('never leaves a turn up while the pitch races past the target', () => {
+    for (const speed of [50, 100, 150, 300]) {
+      coach.select('D');
+      hear(null, 600);
+      hear(pitch('D', -150), 1000);
+      expect(coach.state.advice).toMatchObject({ turn: 'tighter' });
+      for (let cents = -150; cents < 600; cents += (speed * FRAME) / 1000) {
+        hear(pitch('D', cents), FRAME);
+        if (cents > 40) expect(coach.state.advice).not.toMatchObject({ turn: 'tighter' });
+      }
+    }
+  });
+
+  it('drops the turn at once when short plucks are in tune, then ticks the string', () => {
+    play('D', -30);
+    hear(pitch('D', 0), 700);
+    hear(null, 600);
+    expect(coach.state.advice?.kind).toBe('hold');
+    for (let i = 0; i < 4; i++) {
+      hear(pitch('D', 0), 700);
+      hear(null, 600);
+    }
+    expect(coach.state.advice?.kind).toBe('in-tune');
+  });
+
+  it('accepts a nearly perfect string played with a wobbly bow', () => {
+    for (let i = 0; i < 90; i++) hear(pitch('D', -3 + 4 * Math.sin(i / 4)), FRAME);
+    expect(coach.state.advice?.kind).toBe('in-tune');
+  });
+
+  it('says stop for quick plucks that run together', () => {
+    for (let i = 0; i < 12; i++) {
+      hear(pitch('D', -150), 1000);
+      hear(null, 200);
+    }
+    expect(coach.state.advice).toEqual({ kind: 'stuck' });
+  });
+
   it('un-ticks a string that has slipped', () => {
     play('D', 0);
     play('D', -30);

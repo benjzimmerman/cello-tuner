@@ -4,8 +4,8 @@
  * barely hears the lowest harmonic of the C string.
  */
 const MIN_HZ = 40;
-/** Five semitones above the A string is past anything we would act on, and below its octave. */
-const MAX_HZ = 300;
+/** Far above the A string, so that a high note is heard as high and not as an octave below. */
+const MAX_HZ = 1000;
 /** How different one repeat may be from the next: 0 is a perfect tone, 1 is noise. */
 const MAX_APERIODICITY = 0.15;
 /** Quieter than this (RMS) is treated as silence. */

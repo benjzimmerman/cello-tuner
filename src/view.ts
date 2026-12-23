@@ -20,6 +20,12 @@ const WELCOME: Message = {
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/** Leaves unchanged words alone, so a screen reader does not say them again. */
+const write = (id: string, text: string) => {
+  const element = find(id);
+  if (element.textContent !== text) element.textContent = text;
+};
+
 export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<StringId>) {
   const action = find<HTMLButtonElement>('action');
   const notes = find<HTMLDialogElement>('notes');
@@ -70,11 +76,15 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
       document.body.dataset.mood =
         advice?.kind === 'in-tune' ? 'in-tune' : advice?.kind === 'turn' ? advice.turn : 'plain';
       find('picture').innerHTML = picture(state.selected, advice);
-      find('status').textContent = !listening.on ? '' : state.live ? 'I hear you!' : 'Listening…';
-      find('headline').textContent = message.headline;
-      find('detail').textContent = message.detail;
-      find('hint').textContent = message.hint ?? '';
-      action.textContent = stuck ? 'Try again' : listening.on ? 'Stop listening' : 'Start listening';
+      write('status', !listening.on ? '' : state.live ? 'I hear you!' : 'Listening…');
+      write('headline', message.headline);
+      write('detail', message.detail);
+      write('hint', message.hint ?? '');
+      action.textContent = stuck
+        ? 'Try again'
+        : listening.on
+          ? 'Stop listening'
+          : 'Start listening';
       action.className = listening.on && !stuck ? 'quiet' : '';
 
       for (const button of buttons) {

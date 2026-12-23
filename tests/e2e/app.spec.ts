@@ -4,6 +4,14 @@ import { expect, test } from '@playwright/test';
 const failWith = (name: string) =>
   `navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', '${name}'); }`;
 
+/** A working but silent microphone. Exposes the stream and the app's audio context. */
+const SILENT_MICROPHONE = `
+  const Real = AudioContext;
+  window.AudioContext = class extends Real { constructor() { super(); window.audio = this; } };
+  navigator.mediaDevices.getUserMedia = async () =>
+    (window.stream = new Real().createMediaStreamDestination().stream);
+`;
+
 test('a refused microphone is explained and can be retried', async ({ page }) => {
   await page.addInitScript(failWith('NotAllowedError'));
   await page.goto('./');
@@ -17,6 +25,40 @@ test('a missing microphone is explained', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Start listening' }).click();
   await expect(page.getByRole('heading', { name: 'No microphone' })).toBeVisible();
+});
+
+for (const [name, interrupt] of [
+  ['a phone call', "stream.getAudioTracks()[0].dispatchEvent(new Event('mute'))"],
+  ['audio being suspended', 'audio.suspend()'],
+  [
+    'leaving the app',
+    "Object.defineProperty(document, 'hidden', { value: true, configurable: true });" +
+      "document.dispatchEvent(new Event('visibilitychange')); delete document.hidden;",
+  ],
+] as const) {
+  test(`${name} stops listening, and one tap starts it again`, async ({ page }) => {
+    await page.addInitScript(SILENT_MICROPHONE);
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Start listening' }).click();
+    await expect(page.locator('#status')).toHaveText('Listening…');
+    await page.evaluate(interrupt);
+    await expect(page.getByRole('heading', { name: 'I stopped listening' })).toBeVisible();
+    expect(await page.evaluate('stream.getAudioTracks()[0].readyState')).toBe('ended');
+    await page.getByRole('button', { name: 'Start listening' }).click();
+    await expect(page.locator('#status')).toHaveText('Listening…');
+  });
+}
+
+test('audio that never starts gives the button back', async ({ page }) => {
+  await page.addInitScript(SILENT_MICROPHONE);
+  await page.addInitScript(`
+    AudioContext.prototype.resume = () => new Promise(() => {});
+    Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended', configurable: true });
+  `);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Start listening' }).click();
+  await expect(page.getByRole('heading', { name: 'I stopped listening' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start listening' })).toBeEnabled();
 });
 
 test('opens with no network after the first visit', async ({ page, context }) => {

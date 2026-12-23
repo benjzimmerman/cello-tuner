@@ -25,6 +25,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: check
+    concurrency: pages
     runs-on: ubuntu-latest
     permissions:
       pages: write

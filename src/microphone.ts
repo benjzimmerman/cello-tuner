@@ -11,6 +11,9 @@ export interface MicrophoneEvents {
 
 const WINDOW = 8192;
 const INTERVAL_MS = 66;
+const RESUME_LIMIT_MS = 2000;
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Call from a tap: iOS only starts audio from a user gesture. Returns a stop function. */
 export async function listen(events: MicrophoneEvents): Promise<() => void> {
@@ -21,7 +24,7 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
 
   // Created before the permission prompt, while the tap still counts as a gesture.
   const audio = new AudioContext();
-  void audio.resume();
+  audio.resume().catch(() => {});
 
   let stream: MediaStream;
   try {
@@ -38,7 +41,15 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
   const analyser = audio.createAnalyser();
   analyser.fftSize = WINDOW;
   // Not connected to the speakers, so she never hears herself back.
-  const source = audio.createMediaStreamSource(stream);
+  let source: MediaStreamAudioSourceNode;
+  try {
+    source = audio.createMediaStreamSource(stream);
+  } catch {
+    for (const track of stream.getTracks()) track.stop();
+    void audio.close();
+    events.onProblem('interrupted');
+    return () => {};
+  }
   source.connect(analyser);
   const samples = new Float32Array(WINDOW);
 
@@ -73,12 +84,9 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
     track.addEventListener('mute', interrupted);
   }
 
-  // A call or Siri suspends audio. Starting again needs a new tap, so say so.
-  try {
-    await audio.resume();
-  } catch {
-    // Reported just below.
-  }
+  // A call or Siri suspends audio, and iOS can then leave resume() waiting forever.
+  // Starting again needs a new tap, so give up and say so.
+  await Promise.race([audio.resume().catch(() => {}), wait(RESUME_LIMIT_MS)]);
   if (audio.state !== 'running' || document.hidden) interrupted();
   else {
     audio.onstatechange = () => {

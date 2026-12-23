@@ -45,19 +45,27 @@ async function start(): Promise<void> {
   starting = true;
   let failed = false;
   let letSleep = () => {};
-  const stop = await listen({
-    onPitch(hz, now) {
-      coach.hear(hz, now);
-      render();
-    },
-    onProblem(problem) {
-      failed = true;
-      letSleep();
-      listening = { on: false, problem };
-      render();
-    },
-  });
-  starting = false;
+  let stop = () => {};
+  try {
+    stop = await listen({
+      onPitch(hz, now) {
+        coach.hear(hz, now);
+        render();
+      },
+      onProblem(problem) {
+        failed = true;
+        letSleep();
+        listening = { on: false, problem };
+        render();
+      },
+    });
+  } catch {
+    failed = true;
+    listening = { on: false, problem: 'interrupted' };
+    render();
+  } finally {
+    starting = false;
+  }
   if (failed) return;
   letSleep = keepAwake();
   stopListening = () => {

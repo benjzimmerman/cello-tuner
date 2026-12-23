@@ -391,7 +391,7 @@ input {
 
 @media (orientation: portrait) {
   main {
-    grid-template: minmax(200px, 1fr) auto / minmax(0, 1fr);
+    grid-template: minmax(150px, 1fr) auto / minmax(0, 1fr);
     gap: 8px;
     padding: 0 20px 14px;
   }
