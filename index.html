@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cello tuner</title>
+    <meta name="description" content="Pick a string, play it, and see which way to turn." />
+    <meta name="theme-color" content="#ffc53a" />
+    <meta name="apple-mobile-web-app-title" content="Cello tuner" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+  </head>
+  <body>
+    <header>
+      <h1>Cello tuner</h1>
+      <button id="open-notes" type="button">For grown-ups</button>
+    </header>
+
+    <main>
+      <figure>
+        <div id="picture"></div>
+        <figcaption>Looking at the front of the cello</figcaption>
+      </figure>
+      <section>
+        <p id="status"></p>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="headline">Cello tuner</h2>
+          <p id="detail"></p>
+          <p id="hint"></p>
+        </div>
+        <button id="action" type="button"></button>
+      </section>
+    </main>
+
+    <nav id="strings" aria-label="Pick a string"></nav>
+
+    <dialog id="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">For grown-ups</h2>
+      <fieldset>
+        <legend>Which strings have a fine tuner (the little screw at the bottom)?</legend>
+        <div id="fine-tuners"></div>
+      </fieldset>
+      <h3>Before you turn a peg</h3>
+      <ul>
+        <li>Turn one string at a time. If they all go slack, the bridge can fall.</li>
+        <li>Check that the bridge still stands up straight.</li>
+        <li>Roll the front of the peg up toward the scroll to tighten. Push it in so it grips.</li>
+        <li>If the peg jams or the note doesn't rise, stop. That is how strings snap.</li>
+        <li>These directions assume the strings are wound over the front of the pegs, which is standard.</li>
+      </ul>
+      <h3>About the app</h3>
+      <ul>
+        <li>It listens on this device only. Nothing is recorded or sent.</li>
+        <li>From the home screen, it may ask for the microphone each time it opens.</li>
+        <li>It tunes to A = 440. Some orchestras use 442, so go by the teacher if they differ.</li>
+      </ul>
+      <p id="version"></p>
+      <form method="dialog"><button id="close-notes" type="submit">Done</button></form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
