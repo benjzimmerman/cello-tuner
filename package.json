@@ -1,0 +1,30 @@
+{
+  "name": "cello-tuner",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "biome check .",
+    "typecheck": "tsc",
+    "test": "vitest run --dir tests/unit",
+    "e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-2": "5.3.1"
+  }
+}

@@ -1,0 +1,415 @@
+@font-face {
+  font-family: "Baloo 2";
+  src: url("@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --rosin: #ffc53a;
+  --ink: #2a120c;
+  --varnish: #b4431c;
+  --ebony: #2b1d1a;
+  --blue: #1746d1;
+  --paper: #fff6dc;
+  --green: #0a6b3d;
+  --red: #b3151d;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--rosin);
+  color: var(--ink);
+  font:
+    500 clamp(18px, 2.4vw, 26px) / 1.3 "Baloo 2",
+    ui-rounded,
+    system-ui,
+    sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 3px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+#open-notes {
+  min-height: 44px;
+  background: none;
+  font-size: 17px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 3vw;
+  padding: 0 4vw;
+  overflow-y: auto;
+}
+
+figure {
+  margin: 0;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  text-align: center;
+}
+
+#picture {
+  min-height: 0;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+}
+
+svg[aria-label="Stop"] {
+  padding: 4%;
+}
+
+figcaption {
+  font-size: 16px;
+  padding-bottom: 6px;
+}
+
+figure:has(svg[aria-label="Stop"]) figcaption {
+  visibility: hidden;
+}
+
+#status {
+  margin: 0;
+  min-height: 1.3em;
+  font-weight: 600;
+}
+
+section h2 {
+  margin: 0;
+  font-size: clamp(42px, 8.4vw, 104px);
+  font-weight: 800;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+#detail {
+  margin: 0.5em 0 0;
+  font-size: 1.15em;
+  font-weight: 600;
+  max-width: 26em;
+}
+
+#hint {
+  margin: 0.5em 0 0;
+  font-size: 0.8em;
+  max-width: 34em;
+}
+
+#hint:empty {
+  display: none;
+}
+
+#action {
+  margin-top: 0.8em;
+  min-height: 64px;
+  padding: 0 1.4em;
+  border-radius: 32px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+
+#action.quiet {
+  min-height: 48px;
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--varnish);
+}
+
+nav button {
+  position: relative;
+  min-height: clamp(76px, 14vh, 120px);
+  background: none;
+  color: #fff;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+
+nav button + button {
+  box-shadow: inset 2px 0 0 #8f3112;
+}
+
+nav b {
+  font-size: clamp(34px, 6vw, 56px);
+  line-height: 0.95;
+}
+
+nav small {
+  font-size: 16px;
+}
+
+nav [aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+nav :focus-visible {
+  outline-offset: -6px;
+}
+
+nav .tuned::after {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font:
+    800 20px / 30px system-ui,
+    sans-serif;
+}
+
+[data-mood="in-tune"] {
+  background: #8edb86;
+}
+
+/* Pictures */
+.wood {
+  fill: var(--varnish);
+}
+.shade {
+  fill: #7c280d;
+}
+.board {
+  fill: var(--ebony);
+}
+.string {
+  fill: none;
+  stroke: #8d8378;
+}
+.string.on {
+  stroke: var(--blue);
+}
+.peg rect,
+.peg ellipse {
+  fill: var(--ebony);
+}
+.screw circle {
+  fill: #d9d3c7;
+  stroke: #8d8378;
+  stroke-width: 3;
+}
+.on rect,
+.on ellipse,
+.screw.on circle {
+  fill: var(--blue);
+  stroke: #fff;
+  stroke-width: 3;
+}
+svg .name {
+  font:
+    800 28px "Baloo 2",
+    ui-rounded,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+  fill: #fff;
+}
+.screw:not(.on) .name {
+  fill: var(--ink);
+}
+.arrow path {
+  fill: var(--blue);
+  stroke: #fff;
+  stroke-width: 4;
+  paint-order: stroke;
+}
+.arrow .sweep {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 10;
+}
+.arrow .edge {
+  stroke: #fff;
+  stroke-width: 15;
+}
+.bow rect {
+  fill: #7c280d;
+}
+.bow rect:nth-child(2) {
+  fill: var(--paper);
+}
+.badge .disc {
+  fill: var(--green);
+}
+.badge path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 20;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stop path {
+  fill: var(--red);
+  stroke: #fff;
+  stroke-width: 12;
+}
+svg .stop-word {
+  fill: #fff;
+  font-family: inherit;
+  font-weight: 800;
+  text-anchor: middle;
+  font-size: 92px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .up {
+    animation: up 1.1s ease-in-out infinite;
+  }
+  .down {
+    animation: down 1.1s ease-in-out infinite;
+  }
+  .right,
+  .left {
+    animation: spin 1.4s ease-in-out infinite;
+  }
+}
+@keyframes up {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes down {
+  50% {
+    transform: translateY(14px);
+  }
+}
+@keyframes spin {
+  50% {
+    transform: rotate(28deg);
+  }
+}
+
+dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 0;
+  border-radius: 20px;
+  padding: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+}
+dialog::backdrop {
+  background: rgb(42 18 12 / 60%);
+}
+dialog h2,
+dialog h3 {
+  margin: 0 0 8px;
+  line-height: 1.1;
+}
+dialog h3 {
+  margin-top: 20px;
+}
+dialog ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-right: 24px;
+  font-weight: 700;
+}
+input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--blue);
+}
+#close-notes {
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 26px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (orientation: portrait) {
+  main {
+    grid-template: minmax(150px, 1fr) auto / minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 20px 14px;
+  }
+}
+@media (max-height: 460px) {
+  body {
+    font-size: 16px;
+  }
+  header {
+    padding-block: 0;
+  }
+  section h2 {
+    font-size: 44px;
+  }
+  nav button {
+    min-height: 64px;
+  }
+  nav small {
+    display: none;
+  }
+}
