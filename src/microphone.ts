@@ -46,7 +46,7 @@ export async function listen(events: MicrophoneEvents): Promise<() => void> {
     source = audio.createMediaStreamSource(stream);
     analyser = audio.createAnalyser();
     analyser.fftSize = WINDOW;
-    // Not connected to the speakers, so she never hears herself back.
+    // Not connected to the speakers, so the sound never plays back.
     source.connect(analyser);
   } catch (error) {
     for (const track of stream?.getTracks() ?? []) track.stop();

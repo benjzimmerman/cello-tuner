@@ -27,7 +27,7 @@ describe('instructions', () => {
     );
   });
 
-  it('sends her to the next string, until all four are done', () => {
+  it('moves on to the next string, until all four are done', () => {
     expect(messageFor('D', { kind: 'in-tune' }, 3).detail).toContain('Pick the next one');
     expect(messageFor('D', { kind: 'in-tune' }, 4).detail).toContain('All four');
   });

@@ -1,6 +1,6 @@
 # Device checklist
 
-Automated tests cannot prove how an iPhone or iPad microphone behaves. Run this once on her device,
+Automated tests cannot prove how an iPhone or iPad microphone behaves. Run this once on the real device,
 with the real cello and a tuner you trust. Not done yet.
 
 - [ ] Start listening asks for the microphone, and "Listening…" appears.
