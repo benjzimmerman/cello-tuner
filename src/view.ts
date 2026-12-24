@@ -19,7 +19,11 @@ const WELCOME: Message = {
   detail: 'Tap start, and say yes to the microphone. Then pick a string and play it.',
 };
 
-const place = placeFrom(navigator.userAgent, matchMedia('(display-mode: standalone)').matches);
+const place = placeFrom(
+  navigator.userAgent,
+  matchMedia('(display-mode: standalone)').matches,
+  navigator.maxTouchPoints > 1,
+);
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
