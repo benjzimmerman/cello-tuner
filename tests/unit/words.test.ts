@@ -45,20 +45,24 @@ describe('help for a blocked microphone', () => {
   const chrome = `${IPHONE} CriOS/140.0.0.0 Mobile/15E148 Safari/604.1`;
 
   it('knows where the page is open', () => {
-    expect(placeFrom(safari, false)).toBe('safari');
-    expect(placeFrom(safari, true)).toBe('home-screen');
-    expect(placeFrom(chrome, false)).toBe('chrome');
-    expect(placeFrom('Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36', false)).toBe(
-      'other',
-    );
-    expect(placeFrom('Mozilla/5.0 (Macintosh) Chrome/140.0 Safari/537.36', false)).toBe('other');
+    const mac =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15';
+    expect(placeFrom(safari, false, true)).toBe('safari');
+    expect(placeFrom(mac, false, true)).toBe('safari'); // iPad
+    expect(placeFrom(mac, false, false)).toBe('other'); // Mac
+    expect(placeFrom(safari, true, true)).toBe('home-screen');
+    expect(placeFrom(chrome, false, true)).toBe('chrome');
+    expect(placeFrom(`${IPHONE} GSA/380.0 Mobile/15E148 Safari/604.1`, false, true)).toBe('other');
+    expect(
+      placeFrom('Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36', false, false),
+    ).toBe('other');
   });
 
   it('sends each to the right switch', () => {
     const steps = (place: Parameters<typeof problemMessage>[1]) =>
       problemMessage('denied', place).steps?.join(' ');
-    expect(steps('safari')).toMatch(/Apps, then Safari.*Microphone.*Ask.*Start listening/);
-    expect(steps('chrome')).toMatch(/Apps, then Chrome.*Microphone on.*Start listening/);
+    expect(steps('safari')).toMatch(/Apps.*then Safari.*Microphone.*Ask.*Start listening/);
+    expect(steps('chrome')).toMatch(/Apps.*then Chrome.*Microphone on.*Start listening/);
     expect(steps('home-screen')).toMatch(/^Close this app fully.*Start listening.*Safari/);
   });
 });

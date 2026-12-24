@@ -15,25 +15,26 @@ export interface Message {
 /** Where the page is open. The microphone is switched on in a different place for each. */
 export type Place = 'home-screen' | 'safari' | 'chrome' | 'other';
 
-export function placeFrom(userAgent: string, standalone: boolean): Place {
+export function placeFrom(userAgent: string, standalone: boolean, touch: boolean): Place {
   if (standalone) return 'home-screen';
   if (/CriOS/.test(userAgent)) return 'chrome';
-  return /iPhone|iPad|Macintosh/.test(userAgent) &&
-    /Safari/.test(userAgent) &&
-    !/Chrome|FxiOS|EdgiOS/.test(userAgent)
-    ? 'safari'
-    : 'other';
+  // An iPad calls itself a Macintosh, but a Mac has no touch screen. Other iOS browsers and
+  // apps also say Safari, and have their own switch.
+  const device = /iPhone|iPad/.test(userAgent) || (touch && /Macintosh/.test(userAgent));
+  const safari = /Version\/.*Safari/.test(userAgent);
+  const another = /Chrome|FxiOS|EdgiOS|GSA|OPT|OPiOS|Ddg|DuckDuckGo/.test(userAgent);
+  return device && safari && !another ? 'safari' : 'other';
 }
 
 const LAST_STEP = 'Come back and tap Start listening.';
 const UNBLOCK: Record<Place, string[]> = {
   safari: [
-    'Open the Settings app, then Apps, then Safari.',
+    'Open the Settings app, then Apps (if you see it), then Safari.',
     'Tap Microphone and choose Ask.',
     `${LAST_STEP} Then tap Allow.`,
   ],
   chrome: [
-    'Open the Settings app, then Apps, then Chrome.',
+    'Open the Settings app, then Apps (if you see it), then Chrome.',
     'Turn Microphone on.',
     `${LAST_STEP} Then tap Allow.`,
   ],

@@ -29,6 +29,18 @@ const write = (id: string, text: string) => {
   if (element.textContent !== text) element.textContent = text;
 };
 
+const writeSteps = (steps: string[]) => {
+  const list = find('steps');
+  if ([...list.children].map((item) => item.textContent).join() === steps.join()) return;
+  list.replaceChildren(
+    ...steps.map((step) => {
+      const item = document.createElement('li');
+      item.textContent = step;
+      return item;
+    }),
+  );
+};
+
 export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<StringId>) {
   const action = find<HTMLButtonElement>('action');
   const notes = find<HTMLDialogElement>('notes');
@@ -84,13 +96,7 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
       write('status', !listening.on ? '' : state.live ? 'I hear you!' : 'Listening…');
       write('headline', message.headline);
       write('detail', message.detail);
-      find('steps').replaceChildren(
-        ...(message.steps ?? []).map((step) => {
-          const item = document.createElement('li');
-          item.textContent = step;
-          return item;
-        }),
-      );
+      writeSteps(message.steps ?? []);
       write('hint', message.hint ?? '');
       write('reason', !listening.on && listening.reason ? `Details: ${listening.reason}` : '');
       const asking = !listening.on && listening.asking;
