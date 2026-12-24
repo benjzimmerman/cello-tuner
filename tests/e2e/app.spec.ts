@@ -20,6 +20,7 @@ test('a refused microphone is explained and can be retried', async ({ page }) =>
   await page.goto('./');
   await page.getByRole('button', { name: 'Start listening' }).click();
   await expect(page.getByRole('heading', { name: "I can't hear you" })).toBeVisible();
+  await expect(page.locator('#steps li').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start listening' })).toBeEnabled();
 });
 
