@@ -3,7 +3,7 @@ import type { CoachState } from './coach';
 import type { MicrophoneProblem } from './microphone';
 import { picture } from './picture';
 import { STRING_IDS, STRINGS, type StringId } from './strings';
-import { ASKING, type Message, messageFor, PROBLEMS } from './words';
+import { ASKING, type Message, messageFor, placeFrom, problemMessage } from './words';
 
 export type Listening =
   { on: true } | { on: false; asking?: boolean; problem?: MicrophoneProblem; reason?: string };
@@ -18,6 +18,8 @@ const WELCOME: Message = {
   headline: "Let's tune!",
   detail: 'Tap start, and say yes to the microphone. Then pick a string and play it.',
 };
+
+const place = placeFrom(navigator.userAgent, matchMedia('(display-mode: standalone)').matches);
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -59,7 +61,7 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
       const message = listening.on
         ? messageFor(state.selected, advice, state.tuned.size)
         : listening.problem
-          ? PROBLEMS[listening.problem]
+          ? problemMessage(listening.problem, place)
           : listening.asking
             ? ASKING
             : WELCOME;
@@ -82,6 +84,13 @@ export function createView(events: ViewEvents, missingFineTuners: ReadonlySet<St
       write('status', !listening.on ? '' : state.live ? 'I hear you!' : 'Listening…');
       write('headline', message.headline);
       write('detail', message.detail);
+      find('steps').replaceChildren(
+        ...(message.steps ?? []).map((step) => {
+          const item = document.createElement('li');
+          item.textContent = step;
+          return item;
+        }),
+      );
       write('hint', message.hint ?? '');
       write('reason', !listening.on && listening.reason ? `Details: ${listening.reason}` : '');
       const asking = !listening.on && listening.asking;

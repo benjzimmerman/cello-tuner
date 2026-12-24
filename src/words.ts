@@ -8,7 +8,42 @@ export interface Message {
   detail: string;
   /** Small print for when the main instruction does not work. */
   hint?: string;
+  /** What to do, in order, when it takes more than one action. */
+  steps?: string[];
 }
+
+/** Where the page is open. The microphone is switched on in a different place for each. */
+export type Place = 'home-screen' | 'safari' | 'chrome' | 'other';
+
+export function placeFrom(userAgent: string, standalone: boolean): Place {
+  if (standalone) return 'home-screen';
+  if (/CriOS/.test(userAgent)) return 'chrome';
+  return /iPhone|iPad|Macintosh/.test(userAgent) &&
+    /Safari/.test(userAgent) &&
+    !/Chrome|FxiOS|EdgiOS/.test(userAgent)
+    ? 'safari'
+    : 'other';
+}
+
+const LAST_STEP = 'Come back and tap Start listening.';
+const UNBLOCK: Record<Place, string[]> = {
+  safari: [
+    'Open the Settings app, then Apps, then Safari.',
+    'Tap Microphone and choose Ask.',
+    `${LAST_STEP} Then tap Allow.`,
+  ],
+  chrome: [
+    'Open the Settings app, then Apps, then Chrome.',
+    'Turn Microphone on.',
+    `${LAST_STEP} Then tap Allow.`,
+  ],
+  'home-screen': [
+    'Close this app fully and open it again.',
+    'Tap Start listening, then Allow.',
+    'No question? In the Settings app, open Apps, then Safari, and set Microphone to Ask. Then try again.',
+  ],
+  other: ["Allow the microphone for this page in your browser's settings.", LAST_STEP],
+};
 
 export function messageFor(id: StringId, advice: CoachAdvice | null, tuned = 0): Message {
   if (!advice) {
@@ -78,13 +113,20 @@ export const ASKING: Message = {
   hint: 'No question on the screen? Open this page in Safari itself, not inside another app.',
 };
 
-export const PROBLEMS: Record<MicrophoneProblem, Message> = {
-  denied: {
+export function problemMessage(problem: MicrophoneProblem, place: Place): Message {
+  if (problem !== 'denied') return PROBLEMS[problem];
+  return {
     headline: "I can't hear you",
-    detail:
-      'The microphone is blocked for this page. Get a grown-up to allow it, then tap the button.',
-    hint: 'iPhone or iPad: open Settings, Apps, Safari (or Chrome), and set Microphone to Ask or on. Already on? Close the browser fully, or restart the device.',
-  },
+    detail: 'The microphone is switched off. Ask a grown-up to do this:',
+    steps: UNBLOCK[place],
+    hint:
+      place === 'safari'
+        ? "Already set to Ask? Check Website Settings in Safari's page menu too. Or restart the device."
+        : 'Already on? Restart the device and try again.',
+  };
+}
+
+const PROBLEMS: Record<Exclude<MicrophoneProblem, 'denied'>, Message> = {
   missing: {
     headline: 'No microphone',
     detail: "This device doesn't have a microphone I can use.",
